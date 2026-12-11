@@ -62,15 +62,13 @@ The broader objective is to understand how affordable robotic systems can acquir
 
 **October 22, 2026 | Physical SO-100 Robot | NCSA DeltaAI**
 
-[![Watch SmolVLA Demonstration](assets/images/smolvla_camera_test.jpg)](assets/video/smolvla_5demo_20k_success.mp4)
+https://github.com/user-attachments/assets/46a018ab-58a4-4e23-9987-8281fe55a5cd
 
-**▶ [WATCH THE SUCCESSFUL SMOLVLA DEMONSTRATION](assets/video/smolvla_5demo_20k_success.mp4)**
+**Result:** The robot successfully grasped the yellow block and placed it on the black paper during one 60-second physical evaluation.
 
-This recording captures a successful autonomous pick-and-place execution on the physical SO-100 robotic arm using a SmolVLA policy fine-tuned on only five teleoperated demonstrations.
+Although the task was completed, the policy exhibited jitter and inconsistent movement. This is a preliminary result rather than an established success rate.
 
-The robot was instructed to:
-
-> Pick up the yellow block and place it on the black paper.
+[View original evaluation recording](assets/video/smolvla_5demo_20k_success.mp4)
 
 ### Experiment Details
 
