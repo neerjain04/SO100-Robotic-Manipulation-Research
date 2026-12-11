@@ -204,13 +204,17 @@ This addressed the repeated problem of the gripper closing above the object.
 
 ### ACT Results
 
-After the camera and execution adjustments, the ACT policy successfully performed physical pick-and-place operations without requiring additional training.
+**Model:** Action Chunking Transformer (ACT)  
+**Training dataset:** 50 teleoperated demonstrations  
+**Training steps:** To be verified from the recording/checkpoint
 
-This phase demonstrated that successful model training does not automatically translate into reliable real-world robot execution.
+https://github.com/user-attachments/assets/dc682535-6160-4665-ac30-8c3ae7cd3b7a
 
-It also highlighted the importance of perception geometry, hardware calibration, and action timing.
+This demonstration documents the physical deployment of an ACT imitation-learning policy on the SO-100 robotic arm.
 
-[Read the ACT results and technical limitations](docs/06-results-and-limitations.md)
+During development, the robot initially struggled with grasp alignment, premature gripper closure, and repeated approach-retreat motions. Adjustments to camera positioning and the pre-grasp execution sequence helped resolve these issues without retraining the model.
+
+**Outcome:** Successful physical pick-and-place execution after calibration and control adjustments.
 
 ---
 
