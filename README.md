@@ -356,8 +356,6 @@ Remaining issues include:
 
 These observations motivated the next stage of the research.
 
-![SmolVLA Camera Feed](assets/images/smolvla_camera_test.jpg)
-
 ---
 
 # Phase 4: Data-Efficiency Experiments
