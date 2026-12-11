@@ -1,169 +1,582 @@
+
 # SO-100 Robotic Manipulation Research
 
-**From hardware assembly and imitation learning to data-efficient vision-language-action adaptation on a low-cost robotic arm.**
+### From Hardware Assembly to Data-Efficient Vision-Language-Action Learning
 
-[!\[Robot](https://img.shields.io/badge/robot-SO--100-3768aa)](#hardware-and-workspace) [!\[Framework](https://img.shields.io/badge/framework-LeRobot-ffcc00)](https://github.com/huggingface/lerobot) [!\[Research](https://img.shields.io/badge/research-ACT_+_SmolVLA-8957e5)](#research-phases) [!\[Status](https://img.shields.io/badge/status-ongoing-2ea44f)](#current-status)
+**Neer Jain | Illinois State University**  
+**Research Advisor:** Dr. Elahe Javadi  
+**Research Period:** December 2024 – Present
 
-> \\\*\\\*Research record, not a production robot controller.\\\*\\\* This repository documents completed experiments, observed limitations, and proposed next steps. Video evidence and new Phase 2 data must be inspected before being marked as verified. Physical robot motion requires supervision and a clear emergency-disconnect procedure.
+![Robot](https://img.shields.io/badge/Robot-SO--100-blue)
+![Framework](https://img.shields.io/badge/Framework-LeRobot-yellow)
+![Models](https://img.shields.io/badge/Models-ACT%20%7C%20SmolVLA-purple)
+![Status](https://img.shields.io/badge/Status-Ongoing_Research-green)
 
-## At a glance
+---
 
-||Research snapshot|
-|-|-|
-|Platform|SO-100 leader/follower robotic arms, camera, Ubuntu laptop|
-|Tools|Hugging Face LeRobot, PyTorch, Conda, NCSA DeltaAI|
-|Early baseline|ACT imitation learning: 50 teleoperated demonstrations, 100,000 training steps|
-|VLA pilot|`lerobot/smolvla\\\_base` (\~450M parameters), fine-tuned on **5** teleoperated demonstrations|
-|Fine-tuning schedule|1,000 → 5,000 → 20,000 training steps on DeltaAI|
-|Physical result|**One observed successful autonomous grasp-and-place** with the 20,000-step five-demo pilot in a 60-second evaluation; reliability not established|
-|Open problem|Improve task reliability, motion continuity, and sample efficiency under controlled conditions|
-|Proposed next study|Matched 5/10/25/50/100 demonstration budgets, with seen/held-out object positions|
+## Project Overview
 
-**Task instruction:** `Pick up the yellow block and place it on the black paper` (SmolVLA pilot). The earlier ACT phase involved vision-based tabletop pick-and-place with a distinct dataset and setup. Do not combine metrics between phases without controlling for those differences.
+This repository documents my undergraduate robotics research at Illinois State University, beginning with the physical assembly and integration of the SO-100 robotic arm and progressing toward data-efficient adaptation of pretrained vision-language-action (VLA) models.
 
-## Demo
+The project has evolved through three major stages:
 
-A short submission video is to be added after the physical source clip is recovered, reviewed, and edited. **There is no uploaded demonstration video in this starter repository.**
+1. **Robotic Hardware and Teleoperation:** Assembling the SO-100, configuring its motors and cameras, calibrating the leader and follower arms, and establishing a reliable demonstration collection pipeline.
+2. **Imitation Learning with ACT:** Collecting 50 human demonstrations, training an Action Chunking Transformer for 100,000 steps, and resolving physical deployment failures.
+3. **Data-Efficient VLA Adaptation with SmolVLA:** Fine-tuning a pretrained vision-language-action model using only five demonstrations and investigating how demonstration quantity affects manipulation performance.
 
-* [Demo plan, shot list, and honest narration](docs/09-demo-video.md)
-* [How to locate the successful SmolVLA evaluation recording](docs/08-find-your-video.md)
-* [Media manifest](assets/video/README.md)
+The broader objective is to understand how affordable robotic systems can acquire reliable manipulation capabilities with limited human demonstrations and computing resources.
 
-<!-- After uploading an approved short demo, uncomment and update this line:
-\\\[Watch the short research demonstration](https://github.com/OWNER/REPO/releases/download/v1.0/demo.mp4)
+## Research Objectives
 
-## Why this project?
+- Investigate imitation learning and VLA-based robotic manipulation on low-cost hardware.
+- Understand the relationship between training performance and real-world execution.
+- Evaluate the impact of demonstration quantity on task success and generalization.
+- Identify practical limitations involving camera geometry, calibration, action timing, and inference latency.
+- Develop reproducible workflows for collecting data, training models, and evaluating policies on physical robots.
 
-Even when a learned manipulation policy trains without errors and achieves a low loss, physical execution can fail from subtle differences in camera geometry, grasp height, action timing, motor tracking, and dataset quality. This research began by building the SO-100 platform and debugging an ACT policy's physical grasps. It progressed toward studying \*\*how many human demonstrations are needed to adapt a pretrained VLA to an affordable robot\*\*—and what practical limitations remain on real hardware.
+---
 
-### Primary research question
+## Research Highlights
 
-> How effectively can a pretrained vision-language-action model adapt to new tabletop manipulation tasks when both the physical robot and the human demonstration budget are intentionally low-cost?
+| Component | Details |
+|---|---|
+| Robot | SO-100 leader and follower arms |
+| Framework | Hugging Face LeRobot |
+| Initial Policy | Action Chunking Transformer (ACT) |
+| ACT Training | 50 demonstrations, 100,000 steps |
+| VLA Model | SmolVLA (~450M parameters) |
+| SmolVLA Pilot Dataset | 5 demonstrations, 2,990 frames |
+| SmolVLA Fine-Tuning | 1,000 → 5,000 → 20,000 steps |
+| Training Infrastructure | NCSA DeltaAI |
+| Local GPU | NVIDIA RTX 3050 Laptop GPU |
+| Camera | Smartphone via DroidCam and OBS Virtual Camera |
+| Primary Task | Pick up the yellow block and place it on the black paper |
 
-## Research phases
+**Key result:** A SmolVLA model fine-tuned using five demonstrations successfully completed one observed autonomous pick-and-place trial after 20,000 training steps. However, the robot continued to exhibit jitter and inconsistent movement, so reliable performance has not yet been established.
 
-|Phase|Period|Completed work|Status|
-|-|-|-|-|
-|\*\*0 — Hardware foundation\*\*|Dec 2024–2025|Built and calibrated the SO-100, integrated teleoperation and cameras, resolved mechanical/serial problems|Completed, subject to revalidation after setup changes|
-|\*\*1 — ACT imitation learning\*\*|2025|Recorded 50 teleoperated demonstrations; trained ACT for 100k steps; diagnosed systematic grasp errors; achieved physical pick-and-place after alignment/execution adjustments|Historical baseline|
-|\*\*2 — SmolVLA five-demo pilot\*\*|Fall 2026|Recorded five successful demonstrations (2,990 frames), fine-tuned SmolVLA through 20k steps on DeltaAI, evaluated on real SO-100|Preliminary success; jitter persists|
-|\*\*3 — Data-efficiency comparison\*\*|Fall 2026 onward|Defined nested demonstration budgets and held-out evaluation protocol; started collecting a new dataset, but camera disconnection compromised early recordings|\*\*Planned / dataset quality not yet validated\*\*|
-|\*\*Exploratory HRI concept\*\*|Nov 2026|Proposed TrustLight uncertainty communication and human-assisted recovery for shared spaces|Concept only; not presented as implemented|
+---
 
-Read the full \[chronological timeline](docs/01-project-timeline.md) and \[results and limitations](docs/06-results-and-limitations.md).
+## Research Demonstration
 
-## Hardware and workspace
+The final demonstration video will cover the progression from hardware assembly and teleoperation to autonomous pick-and-place using ACT and SmolVLA.
 
-\* \*\*SO-100 follower arm\*\*, controlled through a corresponding \*\*SO-100 leader arm\*\* for demonstrations.
-\* \*\*Laptop:\*\* Ubuntu; NVIDIA RTX 3050 Laptop GPU (\\\~4 GB VRAM).
-\* \*\*Camera:\*\* smartphone via DroidCam and OBS Virtual Camera, available during documented tests as `/dev/video4` at \*\*640 × 480, 30 FPS\*\*.
-\* \*\*Workspace:\*\* fixed tabletop, black-paper drop target, yellow block in varied starting regions.
-\* \*\*Training compute:\*\* NCSA DeltaAI, including GPU-enabled interactive sessions and batch jobs; a GH200 GPU was verified in an early session.
+**Demo video:** To be added after the original recordings are located and verified.
 
-See \[hardware/setup](docs/02-hardware-and-calibration.md) and \[compute environments](docs/03-environments.md). The photograph above is a supplied research comparison image, not proof of pixel-identical camera calibration.
+Supporting documentation:
 
-## Reproduce the workflow
+- [Demo video plan](docs/09-demo-video.md)
+- [Locating evaluation recordings](docs/08-find-your-video.md)
+- [Video files and documentation](assets/video/README.md)
 
-> \\\*\\\*Compatibility warning:\\\*\\\* LeRobot's CLI parameters have changed across releases. The commands below reflect the project's documented installation. Check `python -m lerobot.record --help` before using them. Do not run a physical policy unsupervised.
+---
 
-1. \[Assemble, wire, calibrate, and verify serial connections](docs/02-hardware-and-calibration.md).
-2. \[Prepare Conda and camera environments](docs/03-environments.md).
-3. \[Teleoperate / record demonstrations](docs/04-teleoperation-and-data.md).
-4. \[Train ACT or fine-tune SmolVLA](docs/05-training.md).
-5. \[Review evaluation results, failures, and limits](docs/06-results-and-limitations.md).
-6. \[Inspect datasets and locate videos using read-only utilities](scripts/README.md).
+# Phase 1: Building the SO-100 Robotic Arm
 
-\*\*Quick start: teleoperation\*\* (from `\\\~/lerobot`, within the historically named `lerobot` Conda environment):
+**Period:** December 2024 – Early 2025
+
+The project began with assembling and configuring the SO-100 robotic arm for learning-based manipulation.
+
+### Hardware Integration
+
+The initial development involved:
+
+- Assembling the SO-100 mechanical structure.
+- Configuring servo motors and motor communication.
+- Connecting the leader and follower arms.
+- Identifying serial communication ports.
+- Calibrating joint positions and gripper movements.
+- Establishing reliable teleoperation.
+- Integrating a camera for visual observations.
+
+The leader-follower system allows a human operator to physically manipulate the leader arm while the follower reproduces its movements.
+
+This creates a practical method for collecting demonstrations without requiring a traditional motion-planning system.
+
+### Initial Technical Challenges
+
+Several issues emerged during setup:
+
+- USB serial ports changing between sessions.
+- Incorrect or missing calibration configurations.
+- Motor communication and overload errors.
+- Camera resolution and device-selection problems.
+- Difficulties maintaining consistent workspace geometry.
+
+These problems required repeated hardware testing, calibration, and adjustments to the LeRobot environment.
+
+For additional information, see:
+
+[Hardware Setup and Calibration](docs/02-hardware-and-calibration.md)
+
+---
+
+# Phase 2: Imitation Learning with ACT
+
+**Period:** 2025
+
+After establishing teleoperation, I began training the robot to perform tabletop pick-and-place tasks autonomously.
+
+### Dataset Collection
+
+I collected **50 teleoperated demonstrations**, recording synchronized camera observations, robot states, and actions.
+
+The demonstrations provided examples of how the robot should approach, grasp, transport, and release an object.
+
+### Model Training
+
+I trained an Action Chunking Transformer (ACT) imitation-learning policy using the LeRobot framework.
+
+| Parameter | Configuration |
+|---|---|
+| Algorithm | Action Chunking Transformer |
+| Training demonstrations | 50 |
+| Training steps | 100,000 |
+| Training approach | Behavioral cloning / imitation learning |
+| Evaluation platform | Physical SO-100 arm |
+
+ACT predicts sequences of robot actions from observations, allowing the robot to learn manipulation behavior from demonstrations.
+
+### Physical Deployment Challenges
+
+Although the training process completed successfully, the robot initially struggled to grasp objects during physical evaluation.
+
+The most significant observed problems included:
+
+**1. Spatial misalignment**
+
+The gripper repeatedly approached the object but stopped slightly above or behind the intended grasp position.
+
+**2. Approach-retreat oscillation**
+
+The robot sometimes moved toward an object and then retracted repeatedly instead of completing the grasp.
+
+**3. Premature gripper closure**
+
+The gripper closed before reaching the necessary contact height.
+
+**4. Camera and evaluation instability**
+
+Camera timeouts, inconsistent camera positioning, and evaluation configuration problems interrupted testing.
+
+### Troubleshooting and Improvements
+
+I investigated camera geometry, calibration, checkpoint selection, and execution timing rather than immediately retraining the policy.
+
+The improvements included:
+
+- Adjusting camera height and viewing angle.
+- Correcting the camera's alignment with the workspace.
+- Verifying that the intended trained checkpoint was loaded.
+- Resolving dataset cache and evaluation configuration conflicts.
+- Introducing a small pre-grasp descent adjustment.
+
+A particularly important modification was adding approximately **5–8 mm of downward movement** before gripper closure, followed by a brief settling delay.
+
+This addressed the repeated problem of the gripper closing above the object.
+
+### ACT Results
+
+After the camera and execution adjustments, the ACT policy successfully performed physical pick-and-place operations without requiring additional training.
+
+This phase demonstrated that successful model training does not automatically translate into reliable real-world robot execution.
+
+It also highlighted the importance of perception geometry, hardware calibration, and action timing.
+
+[Read the ACT results and technical limitations](docs/06-results-and-limitations.md)
+
+---
+
+# Phase 3: Data-Efficient VLA Adaptation with SmolVLA
+
+**Period:** Fall 2026 – Present
+
+Building on the ACT experiments, I began investigating whether a pretrained vision-language-action model could adapt to the SO-100 using substantially fewer demonstrations.
+
+### Research Question
+
+**How effectively can a pretrained VLA model adapt to low-cost robotic manipulation tasks when the available demonstration dataset is limited?**
+
+### Why SmolVLA?
+
+SmolVLA is a pretrained vision-language-action model designed to map visual observations and language instructions to robotic actions.
+
+Unlike training an imitation-learning policy from scratch, fine-tuning a pretrained model provides a starting point based on previously learned representations.
+
+The goal was to investigate whether this could reduce the amount of task-specific data required for robotic manipulation.
+
+### Experimental Task
+
+The initial task was:
+
+> Pick up the yellow block and place it on the black paper.
+
+The experiment used:
+
+- A physical SO-100 follower arm.
+- Human demonstrations collected through teleoperation.
+- A smartphone camera connected through DroidCam and OBS.
+- A consistent tabletop manipulation workspace.
+- The pretrained `lerobot/smolvla_base` model.
+
+### Five-Demonstration Pilot Dataset
+
+The initial pilot dataset contained:
+
+| Metric | Value |
+|---|---|
+| Demonstrations | 5 |
+| Total frames | 2,990 |
+| Task | Yellow-block pick-and-place |
+| Camera resolution | 640 × 480 |
+| Recording frequency | 30 FPS |
+
+The small dataset intentionally tested a low-data adaptation scenario.
+
+---
+
+## GPU Training on NCSA DeltaAI
+
+SmolVLA fine-tuning required more GPU memory than was conveniently available on my local laptop.
+
+I used NCSA DeltaAI for training and my local NVIDIA RTX 3050 GPU for physical inference and evaluation.
+
+### Computing Environment
+
+The remote computing workflow involved:
+
+1. Accessing DeltaAI through Open OnDemand.
+2. Launching GPU-enabled interactive sessions.
+3. Verifying CUDA and PyTorch functionality.
+4. Preparing the training environment.
+5. Submitting and monitoring training jobs.
+6. Saving intermediate checkpoints.
+7. Transferring trained models to the local Ubuntu laptop for physical evaluation.
+
+During the initial environment setup, I verified access to an NVIDIA GH200 GPU.
+
+### Fine-Tuning Progression
+
+The same five-demonstration pilot dataset was used for successive training checkpoints.
+
+| Checkpoint | Training steps | Observation |
+|---|---:|---|
+| Initial | 1,000 | Significant jitter and unsuccessful manipulation |
+| Intermediate | 5,000 | Improved approach behavior, but unsuccessful grasping |
+| Final pilot | 20,000 | One successful autonomous pick-and-place trial |
+
+The final training continuation completed in approximately **3 hours and 30 minutes**.
+
+Training loss decreased to approximately:
+
+- **0.043** near 5,000 steps.
+- **0.009** near 20,000 steps.
+
+These are training-loss observations and should not be interpreted as physical task-success rates.
+
+---
+
+## Physical Evaluation of SmolVLA
+
+After fine-tuning, the trained checkpoints were transferred to the local Ubuntu laptop for deployment on the SO-100.
+
+### Inference Performance
+
+The RTX 3050 was used to accelerate action prediction.
+
+A local benchmark measured approximately:
+
+| Inference device | Time per 50-action chunk |
+|---|---:|
+| CPU | ~20.4 seconds |
+| RTX 3050 GPU | ~0.26–0.34 seconds |
+
+GPU inference was substantially faster, although physical control still showed latency and motion-continuity issues.
+
+### Observed Robot Behavior
+
+The 1,000-step checkpoint showed severe oscillations and failed grasp attempts.
+
+The 5,000-step checkpoint sometimes approached the block but did not successfully grasp it in the documented evaluation.
+
+The 20,000-step checkpoint initially exhibited similar issues, including delayed motion, inaccurate approach, and jitter.
+
+However, during a later **60-second physical evaluation**, the 20,000-step model successfully:
+
+1. Approached the yellow block.
+2. Grasped the block.
+3. Transported it toward the target.
+4. Released it onto the black paper.
+
+This was an important preliminary result because the policy had been fine-tuned using only five demonstrations.
+
+### Limitations
+
+The successful trial does not establish consistent or generalized task performance.
+
+Remaining issues include:
+
+- Jitter between action predictions.
+- Inference and control timing constraints.
+- Inconsistent object approach behavior.
+- Limited demonstration diversity.
+- Potential discontinuities between action chunks.
+- Sensitivity to camera and workspace positioning.
+
+These observations motivated the next stage of the research.
+
+![SmolVLA Camera Feed](assets/images/smolvla_camera_test.jpg)
+
+---
+
+# Phase 4: Data-Efficiency Experiments
+
+**Status: Experimental design established; full comparison not yet completed.**
+
+The next phase is designed to investigate how demonstration quantity affects physical robot performance.
+
+### Proposed Dataset Sizes
+
+Models will be fine-tuned using:
+
+| Experiment | Demonstrations |
+|---|---:|
+| A | 5 |
+| B | 10 |
+| C | 25 |
+| D | 50 |
+| E | 100 |
+
+The plan is to construct nested subsets from a consistent demonstration dataset and compare their performance under controlled evaluation conditions.
+
+### Dataset Diversity
+
+The proposed collection protocol uses five object-starting regions:
+
+- Center
+- Left
+- Right
+- Near
+- Far
+
+The objective is to introduce controlled spatial variations while keeping other factors consistent.
+
+### Evaluation Metrics
+
+Planned evaluation metrics include:
+
+- Grasp success.
+- Complete pick-and-place success.
+- Performance at familiar object positions.
+- Performance at held-out positions.
+- Task completion time.
+- Motion stability.
+- Inference latency.
+- Training time and loss.
+
+### Data Collection Challenges
+
+During an early Phase 2 collection session, the smartphone camera connection stopped unexpectedly.
+
+Although the recording session generated dataset files, some observations may contain frozen frames.
+
+The affected recordings were preserved separately for inspection rather than being automatically treated as valid demonstrations.
+
+A complete, quality-verified 100-demonstration dataset and the corresponding comparative results have not yet been established.
+
+[Future experiments and methodology](docs/10-future-experiments.md)
+
+---
+
+# Hardware and Software
+
+## Hardware
+
+| Component | Purpose |
+|---|---|
+| SO-100 follower arm | Physical robotic manipulation |
+| SO-100 leader arm | Human teleoperation |
+| Smartphone camera | Visual observations |
+| Camera mount | Consistent camera positioning |
+| Ubuntu laptop | Local control and evaluation |
+| NVIDIA RTX 3050 | Local policy inference |
+| NCSA DeltaAI | GPU-accelerated fine-tuning |
+
+## Software
+
+- Python
+- Hugging Face LeRobot
+- PyTorch
+- Conda
+- OpenCV
+- DroidCam
+- OBS Studio
+- CUDA
+- Slurm
+- JupyterLab
+
+---
+
+# Reproducing the Workflow
+
+> **Note:** LeRobot commands depend on the installed version. Verify the CLI options and robot calibration before running physical experiments.
+
+## 1. Activate the Environment
 
 ```bash
-python -m lerobot.teleoperate \\\\
-  --robot.type=so100\\\_follower \\\\
-  --robot.port=/dev/serial/by-id/usb-1a86\\\_USB\\\_Single\\\_Serial\\\_58CD177275-if00 \\\\
-  --robot.id=my\\\_awesome\\\_follower\\\_arm \\\\
-  --teleop.type=so100\\\_leader \\\\
-  --teleop.port=/dev/serial/by-id/usb-1a86\\\_USB\\\_Single\\\_Serial\\\_58FD016796-if00 \\\\
-  --teleop.id=my\\\_awesome\\\_leader\\\_arm
+conda activate lerobot
+cd ~/lerobot
 ```
 
-These USB-by-id strings are \*\*specific to the research machine\*\*, not universal device identifiers. Validate them with `ls -l /dev/serial/by-id/` before use. Stop safely and disconnect power if unexpected motion occurs.
+## 2. Verify the Connected Arms
 
-## Selected findings
+```bash
+ls -l /dev/serial/by-id/
+```
 
-### ACT: perception and contact timing matter
+## 3. Start Teleoperation
 
-The 50-demo, 100k-step ACT policy initially approached the object but closed the gripper slightly above it. Camera geometry, checkpoint selection, and evaluation pipeline issues complicated deployment. The historical deployment notes report successful real-robot grasps after camera realignment and a small pre-grasp descent (\\\~5–8 mm), followed by a short settling pause (\\\~0.2 s), \*\*without retraining\*\*. These are setup-specific observations, not a universal control fix.
+```bash
+python -m lerobot.teleoperate \
+  --robot.type=so100_follower \
+  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_58CD177275-if00 \
+  --robot.id=my_awesome_follower_arm \
+  --teleop.type=so100_leader \
+  --teleop.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_58FD016796-if00 \
+  --teleop.id=my_awesome_leader_arm
+```
 
-### SmolVLA: low training loss is not sufficient
+These serial identifiers are specific to the original research hardware and may differ on another setup.
 
-|Five-demo checkpoint|Physical evaluation observation|
-|-|-|
-|1,000 steps|Jitter/oscillation and no documented successful pick-and-place|
-|5,000 steps|Approached the object in a pilot test, but no documented successful grasp|
-|20,000 steps|\*\*One recorded successful grasp and placement\*\* in a later 60-second evaluation; early movement still erratic|
+## 4. Recording and Training
 
-The 20,000-step continuation completed in about \*\*3 h 30 min\*\* on DeltaAI. Training loss was observed near \*\*0.043 at 5k\*\* and \*\*0.009 near 20k\*\*; these numbers are \*training metrics\*, not physical success rates. No statistically powered success-rate or generalization result is established.
+Detailed configuration notes are available in:
 
-!\\\[Phone/OBS camera feed example](assets/images/smolvla\\\_camera\\\_test.jpg)
+- [Hardware and Calibration](docs/02-hardware-and-calibration.md)
+- [Computing Environments](docs/03-environments.md)
+- [Teleoperation and Dataset Collection](docs/04-teleoperation-and-data.md)
+- [Training and Fine-Tuning](docs/05-training.md)
+- [Troubleshooting](docs/07-troubleshooting.md)
 
-## Current status
+The repository currently contains documentation and inspection utilities. Original experiment-specific training and deployment scripts will be added after verification.
 
-\* \*\*Confirmed:\*\* historical ACT pipeline and successful physical pick-and-place; five-demo SmolVLA fine-tuning through 20k; one preliminary successful 20k physical trial.
-\* \*\*Unresolved:\*\* jitter, action-chunk discontinuities, possible throughput limits, and reliability outside a single successful trial.
-\* \*\*Data quality warning:\*\* A later 25-episode Phase 2 collection suffered a DroidCam disconnection. A weekly note mentions work toward 50 demos, but this does \*\*not\*\* establish 50 verified usable Phase 2 episodes.
-\* \*\*Planned:\*\* a fresh/validated 100-episode dataset; fair comparisons at 5/10/25/50/100 demonstrations, consistent evaluation scenarios and repeated trials.
-\* \*\*Separate idea:\*\* TrustLight is an HRI design concept, not an implemented or evaluated system.
+---
 
-## Repository guide
+# Key Research Findings
+
+### 1. Low training loss does not guarantee reliable manipulation
+
+The SmolVLA pilot achieved a low training loss but continued to exhibit unstable movement and unsuccessful grasp attempts.
+
+### 2. Physical calibration is critical
+
+Small differences in camera positioning and gripper height can significantly affect manipulation outcomes.
+
+### 3. Execution timing matters
+
+The earlier ACT experiments demonstrated that adjusting the timing and height of gripper closure could resolve systematic failures without retraining the policy.
+
+### 4. Pretrained models offer a promising starting point
+
+The five-demonstration SmolVLA pilot achieved one successful physical pick-and-place execution, supporting further investigation of low-data adaptation.
+
+### 5. Dataset quality is as important as dataset quantity
+
+Frozen camera frames, inconsistent demonstrations, and changes in workspace geometry can compromise experimental validity.
+
+---
+
+# Repository Structure
 
 ```text
-.
-├── README.md
-├── CITATION.cff
-├── LICENSE
-├── .gitignore
-├── assets/
-│   ├── images/                # supplied setup and camera images
-│   └── video/                 # demo manifest; video added after recovery
-├── docs/
-│   ├── 01-project-timeline.md
-│   ├── 02-hardware-and-calibration.md
-│   ├── 03-environments.md
-│   ├── 04-teleoperation-and-data.md
-│   ├── 05-training.md
-│   ├── 06-results-and-limitations.md
-│   ├── 07-troubleshooting.md
-│   ├── 08-find-your-video.md
-│   ├── 09-demo-video.md
-│   ├── 10-future-experiments.md
-│   └── 11-evidence-and-provenance.md
-├── scripts/
-│   ├── find\\\_recordings.py     # read-only recording discovery
-│   ├── inspect\\\_dataset.py     # read-only dataset metadata + video inventory
-│   └── README.md
-├── experiments/
-│   ├── phase1\\\_pilot\\\_summary.csv
-│   └── trial\\\_log\\\_template.csv
-└── references/
-    └── research-notes.md
+SO100-Robotic-Manipulation-Research/
+|
+|-- README.md
+|-- docs/
+|   |-- 01-project-timeline.md
+|   |-- 02-hardware-and-calibration.md
+|   |-- 03-environments.md
+|   |-- 04-teleoperation-and-data.md
+|   |-- 05-training.md
+|   |-- 06-results-and-limitations.md
+|   |-- 07-troubleshooting.md
+|   |-- 08-find-your-video.md
+|   |-- 09-demo-video.md
+|   |-- 10-future-experiments.md
+|   |-- 11-evidence-and-provenance.md
+|
+|-- experiments/
+|   |-- phase1_pilot_summary.csv
+|   |-- trial_log_template.csv
+|
+|-- scripts/
+|   |-- find_recordings.py
+|   |-- inspect_dataset.py
+|   |-- README.md
+|
+|-- assets/
+|   |-- images/
+|   |-- video/
+|
+|-- references/
+|   |-- research-notes.md
+|
+|-- CITATION.cff
+|-- LICENSE
+|-- .gitignore
 ```
 
-## Research provenance, ethics, and limitations
+---
 
-\*\*Do not publish\*\* calibration secrets, private server paths with credentials, Hugging Face tokens, unpublished collaborator data, huge checkpoints, or raw participant footage without permission. This starter includes no learned model weights, original training dataset, actual robot control code, or demo video. See \[provenance and verification](docs/11-evidence-and-provenance.md) before adding any materials.
+# Current Research Status
 
-## Acknowledgments
+**Completed:**
 
-Research conducted at \*\*Illinois State University\*\* under the mentorship of \*\*Dr. Elahe Javadi\*\*. \*\*Dr. Jeritt Williams\*\* contributed equipment access and practical hardware guidance. Compute resources included \*\*NCSA DeltaAI\*\*. Relevant platform development was supported by the open-source \*\*Hugging Face LeRobot\*\* ecosystem. Add the precise allocation acknowledgment required by NCSA/ACCESS before public release.
+- SO-100 assembly, integration, and teleoperation.
+- ACT training using 50 demonstrations and 100,000 steps.
+- Successful physical ACT deployment after calibration and execution adjustments.
+- Five-demonstration SmolVLA pilot dataset.
+- SmolVLA fine-tuning through 20,000 steps.
+- Preliminary successful physical SmolVLA pick-and-place execution.
 
-## References
+**Ongoing / Incomplete:**
 
-\* \[Hugging Face LeRobot SO-100 documentation](https://huggingface.co/docs/lerobot/en/so100)
-\* \[LeRobot source repository](https://github.com/huggingface/lerobot)
-\* \[SmolVLA base model](https://huggingface.co/lerobot/smolvla\_base)
-\* \[Additional research notes](references/research-notes.md)
+- Validation of the expanded demonstration dataset.
+- Controlled comparison across dataset sizes.
+- Investigation of inference latency and action-chunk discontinuities.
+- Repeated physical evaluations and held-out-position testing.
+- Recovery and publication of original demonstration recordings.
+- Consolidation of original experiment scripts and training logs.
 
-## License and citation
+---
 
-A proposed MIT code license is included, but \*\*confirm authorship, institution policy, collaborator permissions, and dataset licenses before publishing\*\*. For academic citation, see `CITATION.cff`. Descriptive research text and photos may require separate permission.
+# Acknowledgments
 
+This research is conducted at **Illinois State University** under the mentorship of **Dr. Elahe Javadi**.
 
+I would also like to acknowledge **Dr. Jeritt Williams** for hardware resources and practical guidance.
+
+GPU computing resources were provided through **NCSA DeltaAI**. The research builds on the open-source Hugging Face LeRobot framework.
+
+Institutional computing acknowledgments and contributor permissions should be verified before public release.
+
+---
+
+# References
+
+- [Hugging Face LeRobot](https://github.com/huggingface/lerobot)
+- [LeRobot Documentation](https://huggingface.co/docs/lerobot)
+- [SO-100 Documentation](https://huggingface.co/docs/lerobot/en/so100)
+- [SmolVLA Base Model](https://huggingface.co/lerobot/smolvla_base)
+- [Research Notes](references/research-notes.md)
+
+---
+
+## Research Integrity and Reproducibility
+
+This repository distinguishes between completed experiments, preliminary observations, and proposed experiments.
+
+The successful five-demonstration SmolVLA result represents an observed physical trial rather than an established success rate.
+
+Original videos, checkpoints, training logs, and datasets should be verified before publication. Large model files and datasets may be hosted externally with documented versions and download instructions.
+
+Physical robot experiments require appropriate safety precautions and supervision.
