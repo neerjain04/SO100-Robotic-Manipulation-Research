@@ -58,15 +58,45 @@ The broader objective is to understand how affordable robotic systems can acquir
 
 ## Research Demonstration
 
-The final demonstration video will cover the progression from hardware assembly and teleoperation to autonomous pick-and-place using ACT and SmolVLA.
+### SmolVLA: Autonomous Pick-and-Place Using Five Demonstrations
 
-**Demo video:** To be added after the original recordings are located and verified.
+**October 22, 2026 | Physical SO-100 Robot | NCSA DeltaAI**
 
-Supporting documentation:
+[![Watch SmolVLA Demonstration](assets/images/smolvla_camera_test.jpg)](assets/video/smolvla_5demo_20k_success.mp4)
 
-- [Demo video plan](docs/09-demo-video.md)
-- [Locating evaluation recordings](docs/08-find-your-video.md)
-- [Video files and documentation](assets/video/README.md)
+**▶ [WATCH THE SUCCESSFUL SMOLVLA DEMONSTRATION](assets/video/smolvla_5demo_20k_success.mp4)**
+
+This recording captures a successful autonomous pick-and-place execution on the physical SO-100 robotic arm using a SmolVLA policy fine-tuned on only five teleoperated demonstrations.
+
+The robot was instructed to:
+
+> Pick up the yellow block and place it on the black paper.
+
+### Experiment Details
+
+| Parameter | Value |
+|---|---|
+| Model | SmolVLA (`lerobot/smolvla_base`) |
+| Training demonstrations | 5 |
+| Training frames | 2,990 |
+| Fine-tuning steps | 20,000 |
+| Training hardware | NCSA DeltaAI |
+| Inference hardware | NVIDIA RTX 3050 Laptop GPU |
+| Robot | SO-100 follower arm |
+| Evaluation | 60-second physical trial |
+| Result | Successful grasp and placement in one observed trial |
+
+### Observations
+
+The robot successfully grasped the yellow block and placed it on the designated black paper target.
+
+However, the policy exhibited jitter, delayed movement, and inconsistent approach behavior before completing the task.
+
+**This recording demonstrates a successful individual trial, not a reliable success rate or established generalization performance.**
+
+The result motivated further investigation into action-chunk continuity, inference latency, and the relationship between demonstration quantity and physical execution reliability.
+
+For additional experimental details, see [Results and Limitations](docs/06-results-and-limitations.md).
 
 ---
 
