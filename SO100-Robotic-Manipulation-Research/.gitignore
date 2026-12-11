@@ -1,0 +1,46 @@
+# Python / editors
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+# Secrets
+*.pem
+*.key
+id_rsa*
+*.token
+credentials.json
+# Local models and large artifacts
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.bin
+*.parquet
+*.arrow
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.webm
+*.zip
+*.tar
+*.tar.gz
+*.log
+# Local experiment outputs / dataset caches
+outputs/
+wandb/
+mlruns/
+.cache/
+datasets/
+checkpoints/
+calibration/
+# Keep placeholder documentation (not raw videos)
+!assets/video/README.md

@@ -1,0 +1,4 @@
+checkpoint_steps,training_demonstrations,documented_physical_observation,success_trials,total_trials,confidence_note
+1000,5,"Jitter; no verified success",,,"Pilot observation, not standardized evaluation"
+5000,5,"Approach/no grasp in a pilot",,,"Pilot observation, not standardized evaluation"
+20000,5,"One grasp-and-place in a 60-second run; movement inconsistent",1,,"One observed success; total attempts not comprehensively logged"

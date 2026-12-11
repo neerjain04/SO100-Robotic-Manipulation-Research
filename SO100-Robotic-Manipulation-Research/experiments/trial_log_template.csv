@@ -1,0 +1,1 @@
+date,phase,checkpoint_steps,num_demos,trial_id,initial_block_region,seen_vs_heldout,grasp_success,placement_success,task_success,run_duration_s,inference_latency_ms,effective_control_hz,failure_category,video_path,operator_notes

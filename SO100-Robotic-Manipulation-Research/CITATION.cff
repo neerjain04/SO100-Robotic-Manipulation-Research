@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this research repository, please cite the project record and relevant primary publications."
+title: "SO-100 Robotic Manipulation Research: ACT and Data-Efficient SmolVLA Adaptation"
+type: software
+authors:
+  - family-names: Jain
+    given-names: Neer
+abstract: "Hardware, teleoperation, ACT baseline, and five-demonstration SmolVLA physical-robot pilot on a low-cost SO-100 arm."
+# Add repository URL, release, DOI, and complete contributor list when confirmed.
